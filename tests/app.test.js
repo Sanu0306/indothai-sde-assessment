@@ -112,22 +112,18 @@ describe("2. Position & Idempotency Tests (Position Service)", () => {
   });
 
   test("Calculates BUY (positive) and SELL (negative) net positions accurately", async () => {
-    await request(app)
-      .post("/events")
-      .send({
-        event_id: "e1",
-        symbol: "RELIANCE",
-        transaction_type: "BUY",
-        quantity: 90,
-      });
-    await request(app)
-      .post("/events")
-      .send({
-        event_id: "e2",
-        symbol: "RELIANCE",
-        transaction_type: "SELL",
-        quantity: 40,
-      });
+    await request(app).post("/events").send({
+      event_id: "e1",
+      symbol: "RELIANCE",
+      transaction_type: "BUY",
+      quantity: 90,
+    });
+    await request(app).post("/events").send({
+      event_id: "e2",
+      symbol: "RELIANCE",
+      transaction_type: "SELL",
+      quantity: 40,
+    });
 
     const res = await request(app).get("/position");
     expect(res.status).toBe(200);
@@ -135,30 +131,24 @@ describe("2. Position & Idempotency Tests (Position Service)", () => {
   });
 
   test("Maintains multiple symbols, including negative and zero positions", async () => {
-    await request(app)
-      .post("/events")
-      .send({
-        event_id: "e1",
-        symbol: "TCS",
-        transaction_type: "SELL",
-        quantity: 75,
-      });
-    await request(app)
-      .post("/events")
-      .send({
-        event_id: "e2",
-        symbol: "INFY",
-        transaction_type: "BUY",
-        quantity: 50,
-      });
-    await request(app)
-      .post("/events")
-      .send({
-        event_id: "e3",
-        symbol: "INFY",
-        transaction_type: "SELL",
-        quantity: 50,
-      });
+    await request(app).post("/events").send({
+      event_id: "e1",
+      symbol: "TCS",
+      transaction_type: "SELL",
+      quantity: 75,
+    });
+    await request(app).post("/events").send({
+      event_id: "e2",
+      symbol: "INFY",
+      transaction_type: "BUY",
+      quantity: 50,
+    });
+    await request(app).post("/events").send({
+      event_id: "e3",
+      symbol: "INFY",
+      transaction_type: "SELL",
+      quantity: 50,
+    });
 
     const res = await request(app).get("/position");
     expect(res.status).toBe(200);
@@ -169,24 +159,20 @@ describe("2. Position & Idempotency Tests (Position Service)", () => {
   });
 
   test("Ignores duplicate event_id even if fields differ", async () => {
-    await request(app)
-      .post("/events")
-      .send({
-        event_id: "e1",
-        symbol: "TCS",
-        transaction_type: "BUY",
-        quantity: 100,
-      });
+    await request(app).post("/events").send({
+      event_id: "e1",
+      symbol: "TCS",
+      transaction_type: "BUY",
+      quantity: 100,
+    });
 
     // Duplicate ID with SELL and different quantity
-    const dupRes = await request(app)
-      .post("/events")
-      .send({
-        event_id: "e1",
-        symbol: "TCS",
-        transaction_type: "SELL",
-        quantity: 50,
-      });
+    const dupRes = await request(app).post("/events").send({
+      event_id: "e1",
+      symbol: "TCS",
+      transaction_type: "SELL",
+      quantity: 50,
+    });
     expect(dupRes.body.status).toBe("ignored");
 
     const res = await request(app).get("/position");

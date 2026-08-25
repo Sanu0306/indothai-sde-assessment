@@ -2,13 +2,12 @@ const fs = require("fs");
 const readline = require("readline");
 const path = require("path");
 
-// Configurable inputs via environment variables or defaults[cite: 1]
 const CSV_FILE =
   process.env.CSV_PATH || path.resolve(__dirname, "../order_updates.csv");
 const POSITION_SERVICE_URL =
   process.env.POSITION_SERVICE_URL || "http://localhost:3000/events";
-const RATE_LIMIT = Number(process.env.RATE_LIMIT || 50); // max 50 events/sec[cite: 1]
-const DELAY_MS = 1000 / RATE_LIMIT; // 20ms per event[cite: 1]
+const RATE_LIMIT = Number(process.env.RATE_LIMIT || 50); // max 50 events
+const DELAY_MS = 1000 / RATE_LIMIT;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -91,7 +90,7 @@ async function processCSV() {
     lineCount++;
     const trimmedLine = line.trim();
 
-    // Skip empty lines or header[cite: 1]
+    // Skip empty lines or headers
     if (!trimmedLine || trimmedLine.startsWith("event_id")) {
       continue;
     }
@@ -124,7 +123,6 @@ async function processCSV() {
     await sendEvent(event);
     sentCount++;
 
-    // Throttling delay to enforce rate limit[cite: 1]
     await sleep(DELAY_MS);
   }
 
@@ -133,7 +131,6 @@ async function processCSV() {
   );
 }
 
-// Sirf tab run kare jab direct terminal se execute ho, test import me nahi[cite: 1]
 if (require.main === module) {
   processCSV();
 }
